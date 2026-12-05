@@ -102,10 +102,10 @@ Agent: `client.py` (API calls), `tools.py`, `main.py` (`run(claim_id, thread_id)
 
 Criteria:
 
-- [ ] `uv run pytest -q agent` passes with a stub model and no network
-- [ ] Tests cover: approve and pay under the limit; approve over the limit, where payment is refused and the claim awaits sign-off; decline; refer; a model that records nothing, which leaves the claim waiting; a failed claim not stopping the queue
-- [ ] A test shows the steps of a run are stored in order
-- [ ] With the real model, `uv run -m agent CLM-1001` records a decision with a section and reason, visible at `/api/claims/CLM-1001`
+- [x] `uv run pytest -q agent` passes with a stub model and no network
+- [x] Tests cover: approve and pay under the limit; approve over the limit, where payment is refused and the claim awaits sign-off; decline; refer; a model that records nothing, which leaves the claim waiting; a failed claim not stopping the queue
+- [x] A test shows the steps of a run are stored in order
+- [x] With the real model, `uv run -m agent CLM-1001` records a decision with a section and reason, visible at `/api/claims/CLM-1001` (checked with `MODEL_NAME=openrouter/free`: the OpenRouter account has no credit for the default model)
 
 ### Phase 4: dashboard screens
 
