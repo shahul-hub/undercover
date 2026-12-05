@@ -3,7 +3,7 @@ import type { ClaimSummary, Status } from "../api";
 import { StatusBadge, VerdictBadge } from "../components/Badge";
 import { Loading } from "../components/Loading";
 import { label, money } from "../format";
-import { useApi } from "../useApi";
+import { POLL_MS, useApi } from "../useApi";
 
 const STATES: Status[] = [
   "waiting",
@@ -34,12 +34,13 @@ function Row({ claim }: Readonly<{ claim: ClaimSummary }>) {
 }
 
 export function Queue() {
-  const { data, error } = useApi<ClaimSummary[]>("/api/claims");
+  const { data, error } = useApi<ClaimSummary[]>("/api/claims", POLL_MS);
   if (!data) return <Loading error={error} />;
 
   return (
     <>
       <h1>Claims queue</h1>
+      {error && <Loading error={error} />}
       <div className="counts">
         {STATES.map((status) => (
           <section className="panel" key={status} aria-label={status}>

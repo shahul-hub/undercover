@@ -25,7 +25,7 @@ export function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
             <dd className="mono">{money(decision.payout)}</dd>
             <dt>Section</dt>
             <dd>{decision.section}</dd>
-            <dt>Decided</dt>
+            <dt>Decided on</dt>
             <dd>{time(decision.decided_at)}</dd>
             {decision.decision === "approve" && (
               <>

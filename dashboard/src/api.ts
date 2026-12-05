@@ -88,6 +88,18 @@ export interface Text {
   text: string;
 }
 
+export async function postJson(path: string, body: unknown): Promise<void> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const { detail } = (await response.json()) as { detail: string };
+    throw new Error(detail);
+  }
+}
+
 export async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path);
   if (!response.ok)

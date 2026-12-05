@@ -8,6 +8,7 @@ Building the claims pilot, to `docs/PLAN.md`.
 - Phase 2: working a claim, with payment blocked until sign-off over $1,000
 - Phase 3: the UnderCover Agent, run from the command line
 - Phase 4: the dashboard with the queue, claim and instructions pages
+- Phase 5: live agent steps, sign-off and end-to-end tests
 
 ## Commands
 

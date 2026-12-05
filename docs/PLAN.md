@@ -23,7 +23,7 @@ The backend owns the claims and enforces the rules. The agent and the dashboard 
 | Each of the agent's tools is bound to the claim it is working | It cannot read, decide or pay a different claim |
 | The agent gets claim history, not the customer record | It needs no contact details, date of birth or address |
 | The policy wording goes into the system prompt | It is short, and every decision needs it |
-| The dashboard polls every 2 seconds while a claim is in progress | Simpler than streaming, and enough to follow each step |
+| The dashboard's queue and claim pages poll every 2 seconds | Simpler than streaming, and enough to follow each step |
 | The database is built from `data/` when it is empty | `uv run -m backend.reset` starts the queue over |
 
 ## Claim states
@@ -129,11 +129,11 @@ Styling is plain CSS with variables from `docs/BRAND.md`: the three fonts, light
 
 Criteria:
 
-- [ ] vitest covers the steps list and the sign-off panel, including a refused sign-off
-- [ ] End-to-end test: a claim goes from waiting to in progress, its steps appear, and it is decided without reloading the page
-- [ ] End-to-end test: a $1,150 approval shows as awaiting sign-off, the handler signs off, and it shows as paid with the handler's name
-- [ ] `npm run e2e` passes and leaves `backend/undercover.db` unchanged
-- [ ] In the browser (Playwright MCP), with the real agent running one claim, its steps appear as it works
+- [x] vitest covers the steps list and the sign-off panel, including a refused sign-off
+- [x] End-to-end test: a claim goes from waiting to in progress, its steps appear, and it is decided without reloading the page
+- [x] End-to-end test: a $1,150 approval shows as awaiting sign-off, the handler signs off, and it shows as paid with the handler's name
+- [x] `npm run e2e` passes and leaves `backend/undercover.db` unchanged
+- [x] In the browser (Playwright MCP), with the real agent running one claim, its steps appear as it works (checked with `openrouter/free`)
 
 ### Phase 6: the full queue and handover
 
