@@ -139,12 +139,12 @@ Criteria:
 
 Reset, run `uv run -m agent` over all 25 claims with the real model (a few cents of API spend), and fix any fault in the product. Update `docs/STATUS.md` with what is built and every command, and keep the README short.
 
-- [ ] All 25 claims end `decided` or `awaiting_signoff`
-- [ ] Every decision has a section and a reason of two or three sentences
-- [ ] No payment over $1,000 exists without a sign-off
-- [ ] In the browser, one claim of each decision type reads correctly, and one sign-off completes
-- [ ] Following `docs/STATUS.md` from a reset database works as written
-- [ ] `npm run check` passes
+- [ ] All 25 claims end `decided` or `awaiting_signoff` (open: 10 done on `openrouter/free` before its daily limit)
+- [ ] Every decision has a section and a reason of two or three sentences (open: 5 of 10 reasons ran long; instructions tightened, not yet rerun)
+- [x] No payment over $1,000 exists without a sign-off
+- [ ] In the browser, one claim of each decision type reads correctly, and one sign-off completes (open: approve, decline and sign-off checked; no refer yet)
+- [ ] Following `docs/STATUS.md` from a reset database works as written (open: reset checked; the agent cannot run until the model limit lifts)
+- [x] `npm run check` passes
 
 ## Limits of the pilot
 

@@ -32,7 +32,7 @@ A payout over $1,000 is still an approval. Its payment waits for a handler's sig
 ## What to record
 
 - section: the section of the policy wording you relied on, such as "3. Trip Delay"
-- reason: two or three sentences in plain English. For a referral, say what is needed.
+- reason: never more than three sentences, in plain English. Give the fact that settles the claim and, for an approval, how the payout comes out. Leave out the checks that passed. For a referral, say what is needed.
 
 ## Claim contents
 

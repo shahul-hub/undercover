@@ -65,7 +65,7 @@ def claim_tools(client: httpx.Client, claim_id: str, thread_id: str) -> list[Bas
             decision: approve, decline or refer
             payout: the amount to pay in US dollars
             section: the section of the policy wording you relied on
-            reason: two or three sentences explaining the decision
+            reason: two or three short sentences, never more, explaining the decision
         """
         body = {
             "thread_id": thread_id,
