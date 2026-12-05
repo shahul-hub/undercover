@@ -1,8 +1,23 @@
 """The UnderCover backend."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="UnderCover")
+from backend import db
+from backend.routes import claims, reference
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    db.init()
+    yield
+
+
+app = FastAPI(title="UnderCover", lifespan=lifespan)
+app.include_router(claims.router)
+app.include_router(reference.router)
 
 
 @app.get("/api/health", operation_id="health")

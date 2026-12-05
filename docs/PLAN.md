@@ -69,14 +69,14 @@ All inputs are required. A decline or referral has a payout of 0.
 
 Backend: `db.py` (schema and seeding), `models.py`, routers for claims and reference data, a thin `main.py`, `reset.py`, `instructions.md`. The database path comes from `UNDERCOVER_DB`, defaulting to `backend/undercover.db`, so tests use their own.
 
-- [ ] `uv run pytest -q backend` passes, with coverage of at least 80%
-- [ ] `curl localhost:8000/api/claims` returns 25 claims, CLM-1001 to CLM-1025, all `waiting`
-- [ ] `curl localhost:8000/api/claims/CLM-1001/policy` returns POL-2001 on Premium with a delay maximum of 800
-- [ ] `curl localhost:8000/api/claims/CLM-1006/history` includes CLM-1005
-- [ ] `curl -i localhost:8000/api/claims/CLM-9999` returns 404
-- [ ] A test shows the seeded database holds no CLM-1901 and no text from the answer key's folder is read
-- [ ] A test shows every operation has an `operation_id` and a one-line docstring, and no optional inputs
-- [ ] `uv run -m backend.reset` restores the queue
+- [x] `uv run pytest -q backend` passes, with coverage of at least 80%
+- [x] `curl localhost:8000/api/claims` returns 25 claims, CLM-1001 to CLM-1025, all `waiting`
+- [x] `curl localhost:8000/api/claims/CLM-1001/policy` returns POL-2001 on Premium with a delay maximum of 800
+- [x] `curl localhost:8000/api/claims/CLM-1006/history` includes CLM-1005
+- [x] `curl -i localhost:8000/api/claims/CLM-9999` returns 404
+- [x] A test shows the seeded database holds no CLM-1901 and no text from the answer key's folder is read
+- [x] A test shows every operation has an `operation_id` and a one-line docstring, and no optional inputs
+- [x] `uv run -m backend.reset` restores the queue
 
 ### Phase 2: working a claim, payment and sign-off
 
