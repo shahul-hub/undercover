@@ -5,6 +5,7 @@ Building the claims pilot, to `docs/PLAN.md`.
 ## Built
 
 - Phase 1: the claims database, filled from `data/`, and the API for reading it
+- Phase 2: working a claim, with payment blocked until sign-off over $1,000
 
 ## Commands
 

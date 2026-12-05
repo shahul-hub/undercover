@@ -82,11 +82,11 @@ Backend: `db.py` (schema and seeding), `models.py`, routers for claims and refer
 
 Backend: the state changes, steps, decisions, payment and sign-off, with the rules above.
 
-- [ ] Tests cover every state change and every refusal listed under API
-- [ ] A $1,000.00 payout can be paid without sign-off; $1,000.01 returns 409
-- [ ] An over-limit claim pays only after `sign_off_claim`, and records the handler and the time
-- [ ] A second payment of the same claim returns 409
-- [ ] The same sequence, run with `curl` against the running backend, gives those responses. Then reset
+- [x] Tests cover every state change and every refusal listed under API
+- [x] A $1,000.00 payout can be paid without sign-off; $1,000.01 returns 409
+- [x] An over-limit claim pays only after `sign_off_claim`, and records the handler and the time
+- [x] A second payment of the same claim returns 409
+- [x] The same sequence, run with `curl` against the running backend, gives those responses. Then reset
 
 ### Phase 3: the agent
 
