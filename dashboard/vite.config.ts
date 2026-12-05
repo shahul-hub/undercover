@@ -8,7 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     coverage: {
       include: ["src/**"],
-      exclude: ["src/main.tsx"],
+      exclude: ["src/main.tsx", "src/testing.tsx"],
       thresholds: { statements: 80 },
     },
   },

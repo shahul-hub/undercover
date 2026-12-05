@@ -117,9 +117,9 @@ Three pages with hash routes (adds `react-router`):
 
 Styling is plain CSS with variables from `docs/BRAND.md`: the three fonts, light and dark following the system setting, rounded panels without outlines. Money shows as $1,250.00.
 
-- [ ] `npm run check:ts` passes, with no `any`
-- [ ] In the browser (Playwright MCP): the queue lists 25 claims; opening CLM-1002 shows its story, 6 items and documents; the instructions page shows them with no way to edit
-- [ ] Screenshots in light and dark match the brand, with readable text, and no console errors
+- [x] `npm run check:ts` passes, with no `any`
+- [x] In the browser (Playwright MCP): the queue lists 25 claims; opening CLM-1002 shows its story, 6 items and documents; the instructions page shows them with no way to edit
+- [x] Screenshots in light and dark match the brand, with readable text, and no console errors
 
 ### Phase 5: live steps, sign-off and end-to-end tests
 
