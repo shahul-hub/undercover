@@ -3,7 +3,8 @@
 import sys
 import uuid
 
-from agent.main import run, work_queue
+from agent.claim import run
+from agent.queue import work_queue
 
 
 def main(args: list[str]) -> None:

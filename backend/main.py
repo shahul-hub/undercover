@@ -27,7 +27,7 @@ from backend.models import (
 )
 from backend.shared import Database, find_claim, now, to_claim
 
-INSTRUCTIONS = Path(__file__).parent / "instructions.md"
+FOLDER = Path(__file__).parent
 
 
 @asynccontextmanager
@@ -122,10 +122,12 @@ def get_claim_history(customer_id: str, db: Database) -> list[PreviousClaim]:
 
 
 @app.get("/api/instructions", operation_id="get_instructions")
-def get_instructions(db: Database) -> Instructions:
-    """Get the agent's instructions, followed by the policy wording."""
-    wording = db.execute("SELECT policy_wording FROM settings").fetchone()[0]
-    return Instructions(text=f"{INSTRUCTIONS.read_text(encoding='utf-8')}\n{wording}")
+def get_instructions() -> Instructions:
+    """Get the agent's instructions for working the queue and for working a claim."""
+    return Instructions(
+        queue=(FOLDER / "instructions_queue.md").read_text(encoding="utf-8"),
+        claim=(FOLDER / "instructions_claim.md").read_text(encoding="utf-8"),
+    )
 
 
 @app.get("/api/handlers", operation_id="list_handlers")

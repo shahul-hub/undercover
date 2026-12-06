@@ -5,7 +5,7 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from agent import __main__ as cli
-from agent import main
+from agent import main, queue
 from agent.tests.test_agent import StubModel, call
 
 
@@ -48,14 +48,14 @@ def test_work_queue_with_a_stub_model(monkeypatch, capsys, client, three_waiting
             + decide("CLM-1003", "refer", 0)
         )
     )
-    real_run = main.run
+    real_run = queue.run
     worked = []
 
     def run(claim_id, thread_id):
         worked.append(claim_id)
         return real_run(claim_id, thread_id, stub)
 
-    monkeypatch.setattr(main, "run", run)
+    monkeypatch.setattr(queue, "run", run)
     cli.main([])
 
     assert worked == ["CLM-1001", "CLM-1002", "CLM-1003"]
@@ -89,8 +89,8 @@ def test_work_queue_reports_failures_and_moves_on(
             )
         return "Done."
 
-    monkeypatch.setattr(main, "run", run)
-    main.work_queue()
+    monkeypatch.setattr(queue, "run", run)
+    queue.work_queue()
 
     assert capsys.readouterr().out.splitlines() == [
         "CLM-1001  failed: 503: The model is unavailable",
@@ -103,5 +103,5 @@ def test_work_queue_reports_failures_and_moves_on(
 def test_work_queue_with_nothing_waiting(capsys, database):
     with closing(sqlite3.connect(database)) as db, db:
         db.execute("UPDATE claims SET status = 'decided'")
-    main.work_queue()
+    queue.work_queue()
     assert capsys.readouterr().out == "Worked 0 claims: none waiting\n"

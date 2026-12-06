@@ -1,9 +1,10 @@
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
+from langgraph.errors import GraphRecursionError
 
 from agent import __main__ as cli
-from agent import main
+from agent import claim, main
 from agent.tools import TOOLS
 
 
@@ -59,16 +60,21 @@ def test_tools_are_named_after_backend_operations(client):
         "get_claim",
         "get_policy",
         "get_claim_history",
+        "list_sections",
+        "read_section",
         "record_decision",
         "pay_claim",
     ]
     assert set(names) <= operations
 
 
-def test_get_instructions(client):
-    text = client.get("/api/instructions").json()["text"]
-    assert text.startswith("# UnderCover Agent")
-    assert "## 10. How we work out your payment" in text
+def test_instructions_hold_no_documents(client):
+    instructions = client.get("/api/instructions").json()
+    assert instructions["claim"].startswith("# UnderCover Agent: working a claim")
+    assert instructions["queue"].startswith("# UnderCover Agent: working the queue")
+    for text in instructions.values():
+        assert "Meals without receipts\n" not in text
+        assert "How we work out your payment\n\n" not in text
 
 
 def test_run_approves_and_pays_within_the_limit(client):
@@ -80,13 +86,13 @@ def test_run_approves_and_pays_within_the_limit(client):
         420.0,
         call("pay_claim", text="Paying now.", claim_id="CLM-1001", amount=420.0),
     )
-    assert main.run("CLM-1001", "thread-1", stub) == "Decision: approve."
+    assert claim.run("CLM-1001", "thread-1", stub) == "Decision: approve."
 
-    claim = client.get("/api/claims/CLM-1001").json()
-    assert claim["status"] == "decided"
-    assert claim["thread_id"] == "thread-1"
-    assert claim["decision"]["payout"] == 420.0
-    assert claim["payment"]["amount"] == 420.0
+    got = client.get("/api/claims/CLM-1001").json()
+    assert got["status"] == "decided"
+    assert got["thread_id"] == "thread-1"
+    assert got["decision"]["payout"] == 420.0
+    assert got["payment"]["amount"] == 420.0
 
     steps = client.get("/api/claims/CLM-1001/steps").json()
     assert [s["kind"] for s in steps] == [
@@ -106,10 +112,10 @@ def test_run_approves_and_pays_within_the_limit(client):
 
 def test_run_uses_the_instructions_from_the_backend(client):
     stub = script("CLM-1003", "POL-2003", "CUS-3003", "refer", 0)
-    main.run("CLM-1003", "thread-1", stub)
+    claim.run("CLM-1003", "thread-1", stub)
     system = stub.prompts[0][0]
     assert isinstance(system, SystemMessage)
-    assert system.content == client.get("/api/instructions").json()["text"]
+    assert system.content == client.get("/api/instructions").json()["claim"]
 
 
 def test_payment_over_the_limit_is_refused(client):
@@ -121,35 +127,35 @@ def test_payment_over_the_limit_is_refused(client):
         1350.0,
         call("pay_claim", claim_id="CLM-1002", amount=1350.0),
     )
-    main.run("CLM-1002", "thread-2", stub)
+    claim.run("CLM-1002", "thread-2", stub)
 
     refusal = stub.prompts[-1][-1]
     assert isinstance(refusal, ToolMessage)
     assert "needs a handler's sign-off" in refusal.text
     assert refusal.text.startswith("Refused with status 403")
 
-    claim = client.get("/api/claims/CLM-1002").json()
-    assert claim["status"] == "waiting_for_sign_off"
-    assert claim["payment"] is None
+    got = client.get("/api/claims/CLM-1002").json()
+    assert got["status"] == "waiting_for_sign_off"
+    assert got["payment"] is None
 
 
 @pytest.mark.parametrize("decision", ["decline", "refer"])
 def test_run_declines_and_refers(client, decision):
-    main.run(
+    claim.run(
         "CLM-1003", "thread-3", script("CLM-1003", "POL-2003", "CUS-3003", decision, 0)
     )
-    claim = client.get("/api/claims/CLM-1003").json()
-    assert claim["status"] == "decided"
-    assert claim["decision"]["decision"] == decision
-    assert claim["payment"] is None
+    got = client.get("/api/claims/CLM-1003").json()
+    assert got["status"] == "decided"
+    assert got["decision"]["decision"] == decision
+    assert got["payment"] is None
 
 
 def test_run_needs_a_waiting_claim():
-    main.run(
+    claim.run(
         "CLM-1003", "thread-3", script("CLM-1003", "POL-2003", "CUS-3003", "refer", 0)
     )
     with pytest.raises(main.BackendError, match="409: Claim CLM-1003 is not waiting"):
-        main.run("CLM-1003", "thread-4", StubModel(messages=iter([])))
+        claim.run("CLM-1003", "thread-4", StubModel(messages=iter([])))
 
 
 def test_command_line(monkeypatch, capsys):
@@ -168,6 +174,94 @@ def test_command_line(monkeypatch, capsys):
 def test_model_name(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.delenv("MODEL_NAME", raising=False)
-    assert main.model().model_name == "openai/gpt-6-luna"
+    default = main.model()
+    assert default.model_name == "deepseek/deepseek-v4.1-flash"
+    assert default.reasoning_effort == "low"
     monkeypatch.setenv("MODEL_NAME", "openrouter/free")
-    assert main.model().model_name == "openrouter/free"
+    override = main.model()
+    assert override.model_name == "openrouter/free"
+    assert override.reasoning_effort is None
+
+
+def test_run_looks_up_sections(client):
+    stub = StubModel(
+        messages=iter(
+            [
+                call("get_claim", claim_id="CLM-1003"),
+                call("list_sections"),
+                call(
+                    "read_section",
+                    claim_id="CLM-1003",
+                    document="policy_wording",
+                    section=3,
+                ),
+                call(
+                    "read_section",
+                    claim_id="CLM-1003",
+                    document="claims_manual",
+                    section=9,
+                ),
+                call(
+                    "record_decision",
+                    claim_id="CLM-1003",
+                    decision="refer",
+                    payout=0,
+                    section="Manual section 9, Repeat claims",
+                    reason="A third claim in 12 months.",
+                ),
+                AIMessage(content="Referred."),
+            ]
+        )
+    )
+    claim.run("CLM-1003", "thread-3", stub)
+
+    read = client.get("/api/claims/CLM-1003").json()["sections_read"]
+    assert [(s["document"], s["section"]) for s in read] == [
+        ("policy_wording", 3),
+        ("claims_manual", 9),
+    ]
+    contents = [
+        s["content"]
+        for s in client.get("/api/claims/CLM-1003/steps").json()
+        if s["kind"] == "tool_result" and s["content"].startswith("read_section")
+    ]
+    assert len(contents) == 2
+    assert "12 months" in contents[1]
+
+
+class FlakyModel(StubModel):
+    """A model that fails once before it gives its scripted replies."""
+
+    failures: int = 1
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        if self.failures:
+            self.failures -= 1
+            raise TimeoutError("The model timed out")
+        return super()._generate(messages, stop, run_manager, **kwargs)
+
+
+def test_a_model_error_is_retried(client):
+    flaky = FlakyModel(
+        messages=iter(script("CLM-1003", "POL-2003", "CUS-3003", "refer", 0).messages)
+    )
+    claim.run("CLM-1003", "thread-3", flaky)
+    assert client.get("/api/claims/CLM-1003").json()["status"] == "decided"
+
+
+def test_a_model_that_keeps_failing_raises(client):
+    flaky = FlakyModel(messages=iter([]), failures=10)
+    with pytest.raises(TimeoutError):
+        claim.run("CLM-1003", "thread-3", flaky)
+    assert client.get("/api/claims/CLM-1003").json()["status"] == "in_progress"
+
+
+def test_a_model_that_never_stops_hits_the_step_limit(monkeypatch):
+    monkeypatch.setattr(claim, "STEP_LIMIT", 6)
+
+    def forever():
+        while True:
+            yield call("list_sections")
+
+    with pytest.raises(GraphRecursionError):
+        claim.run("CLM-1003", "thread-3", StubModel(messages=forever()))

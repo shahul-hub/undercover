@@ -150,17 +150,17 @@ Add the runs table, `start_run`, `update_todos`, `finish_run`, `get_latest_run`,
 
 Split the agent into `agent/claim.py` and `agent/tools.py`. Give the claim agent `list_sections` and `read_section`. Write the claim instructions from the wording and the manual. Make DeepSeek V4.1 Flash the default and add the retry middleware and the step limit.
 
-- [ ] A pytest test checks that the claim agent's tools are exactly `get_claim`, `get_policy`, `get_claim_history`, `list_sections`, `read_section`, `record_decision` and `pay_claim`, each named after a backend operation
-- [ ] `curl -s localhost:8000/api/instructions` returns `queue` and `claim`, and neither contains the policy wording or the manual
-- [ ] A stub model test: the system prompt the model receives is the claim instructions, with no policy wording in it
-- [ ] Stub model test: the stub reads the contents, reads one section of the wording and one of the manual, and decides. `get_claim` lists both sections under `sections_read`, and the steps include the `read_section` calls and their results
-- [ ] Stub model tests from the pilot still pass: within the limit, over the limit, decline, referral
-- [ ] A model error on the first try and a good reply on the second is retried and the claim is decided, with no delay in tests
-- [ ] A stub that never stops calling tools ends in an error at the step limit and does not hang
-- [ ] A test checks that the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and that `MODEL_NAME` replaces it with no reasoning effort
-- [ ] `grep -rn "data/" agent` finds nothing
-- [ ] Live: after `uv run -m backend.seed`, `uv run -m agent CLM-1001` on the default model decides the claim, and `curl -s localhost:8000/api/claims/CLM-1001` shows a decision, a section named in the decision and at least one entry in `sections_read`
-- [ ] `npm run check` passes
+- [x] A pytest test checks that the claim agent's tools are exactly `get_claim`, `get_policy`, `get_claim_history`, `list_sections`, `read_section`, `record_decision` and `pay_claim`, each named after a backend operation
+- [x] `curl -s localhost:8000/api/instructions` returns `queue` and `claim`, and neither contains the policy wording or the manual
+- [x] A stub model test: the system prompt the model receives is the claim instructions, with no policy wording in it
+- [x] Stub model test: the stub reads the contents, reads one section of the wording and one of the manual, and decides. `get_claim` lists both sections under `sections_read`, and the steps include the `read_section` calls and their results
+- [x] Stub model tests from the pilot still pass: within the limit, over the limit, decline, referral
+- [x] A model error on the first try and a good reply on the second is retried and the claim is decided, with no delay in tests
+- [x] A stub that never stops calling tools ends in an error at the step limit and does not hang
+- [x] A test checks that the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and that `MODEL_NAME` replaces it with no reasoning effort
+- [x] `grep -rn "data/" agent` finds nothing
+- [x] Live: after `uv run -m backend.seed`, `uv run -m agent CLM-1001` on the default model decides the claim, and `curl -s localhost:8000/api/claims/CLM-1001` shows a decision, a section named in the decision and at least one entry in `sections_read`
+- [x] `npm run check` passes
 
 ## Phase 4: The queue agent
 
