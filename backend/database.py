@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -51,6 +52,20 @@ CREATE TABLE payments (
     paid_at TEXT NOT NULL,
     signed_off_by TEXT
 );
+CREATE TABLE documents (
+    document TEXT NOT NULL,
+    section INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    text TEXT NOT NULL,
+    PRIMARY KEY (document, section)
+);
+CREATE TABLE reads (
+    read_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    claim_id TEXT NOT NULL REFERENCES claims,
+    document TEXT NOT NULL,
+    section INTEGER NOT NULL,
+    UNIQUE (claim_id, document, section)
+);
 CREATE TABLE steps (
     step_id INTEGER PRIMARY KEY AUTOINCREMENT,
     claim_id TEXT NOT NULL REFERENCES claims,
@@ -90,6 +105,21 @@ def load(name: str) -> Any:
     return json.loads((DATA / name).read_text(encoding="utf-8"))
 
 
+DOCUMENTS = ("policy_wording", "claims_manual")
+
+
+def split_sections(document: str) -> list[tuple[str, int, str, str]]:
+    """Split one of the documents in data/ into rows, one for each numbered section."""
+    text = (DATA / f"{document}.md").read_text(encoding="utf-8")
+    parts = re.split(r"^## (\d+)\. (.+)$", text, flags=re.MULTILINE)
+    return [
+        (document, int(number), title.strip(), body.strip())
+        for number, title, body in zip(
+            parts[1::3], parts[2::3], parts[3::3], strict=True
+        )
+    ]
+
+
 def seed(path: Path) -> dict[str, int]:
     """Build a fresh database at path from data/ and count what it holds."""
     company = load("company.json")
@@ -104,6 +134,10 @@ def seed(path: Path) -> dict[str, int]:
         connection.execute(
             "INSERT INTO settings VALUES (?, ?)",
             (company["payout_approval_limit"], wording),
+        )
+        connection.executemany(
+            "INSERT INTO documents VALUES (?, ?, ?, ?)",
+            [row for document in DOCUMENTS for row in split_sections(document)],
         )
         connection.executemany(
             "INSERT INTO handlers VALUES (?, ?, ?, ?)",

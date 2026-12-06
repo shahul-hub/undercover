@@ -47,6 +47,16 @@ class ClaimSummary(BaseModel):
     payout: float | None
 
 
+class SectionRef(BaseModel):
+    document: str
+    section: int
+    title: str
+
+
+class Section(SectionRef):
+    text: str
+
+
 class Claim(BaseModel):
     claim_id: str
     policy_id: str
@@ -65,6 +75,7 @@ class Claim(BaseModel):
     thread_id: str | None
     decision: Decision | None
     payment: Payment | None
+    sections_read: list[SectionRef]
 
 
 class Trip(BaseModel):
@@ -152,3 +163,10 @@ class PaymentRequest(BaseModel):
 
 class SignOffRequest(BaseModel):
     handler_id: str
+
+
+class ReadRequest(BaseModel):
+    document: str = Field(
+        min_length=1, description="policy_wording or claims_manual, as listed"
+    )
+    section: int = Field(ge=1, description="The section number, as listed")

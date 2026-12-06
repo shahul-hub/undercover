@@ -2,19 +2,17 @@
 
 import json
 import sqlite3
-from collections.abc import AsyncIterator, Iterator
-from contextlib import asynccontextmanager, closing
-from datetime import UTC, datetime
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 
-from backend.database import connect, database_path, seed
+from backend import documents
+from backend.database import database_path, seed
 from backend.models import (
     Claim,
     ClaimSummary,
-    Decision,
     DecisionRequest,
     Handler,
     Instructions,
@@ -27,6 +25,7 @@ from backend.models import (
     Step,
     StepRequest,
 )
+from backend.shared import Database, find_claim, now, to_claim
 
 INSTRUCTIONS = Path(__file__).parent / "instructions.md"
 
@@ -40,20 +39,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="UnderCover", lifespan=lifespan)
-
-
-def database() -> Iterator[sqlite3.Connection]:
-    """Open the database for one request and commit if the request succeeds."""
-    with closing(connect()) as connection, connection:
-        yield connection
-
-
-Database = Annotated[sqlite3.Connection, Depends(database)]
-
-
-def now() -> str:
-    """Return the current time in UTC, to the second."""
-    return datetime.now(UTC).isoformat(timespec="seconds")
+app.include_router(documents.router)
 
 
 def dollars(amount: float) -> str:
@@ -66,16 +52,6 @@ def approval_limit(db: sqlite3.Connection) -> float:
     return db.execute("SELECT payout_approval_limit FROM settings").fetchone()[0]
 
 
-def find_claim(db: sqlite3.Connection, claim_id: str) -> sqlite3.Row:
-    """Return one claim's row, or raise a 404."""
-    row = db.execute(
-        "SELECT * FROM claim_view WHERE claim_id = ?", (claim_id,)
-    ).fetchone()
-    if row is None:
-        raise HTTPException(404, f"Claim {claim_id} not found")
-    return row
-
-
 def to_summary(row: sqlite3.Row) -> ClaimSummary:
     """Build a claim's line in the queue from its row."""
     return ClaimSummary(
@@ -85,26 +61,6 @@ def to_summary(row: sqlite3.Row) -> ClaimSummary:
             "customer_name": row["customer_name"],
             "decision": row["decision"],
             "payout": row["payout"],
-        }
-    )
-
-
-def to_claim(row: sqlite3.Row) -> Claim:
-    """Build a claim in full, with its decision and payment, from its row."""
-    decision = None
-    if row["decision"] is not None:
-        decision = Decision(**{field: row[field] for field in Decision.model_fields})
-    payment = None
-    if row["paid_at"] is not None:
-        payment = Payment(**{field: row[field] for field in Payment.model_fields})
-    return Claim(
-        **json.loads(row["record"])
-        | {
-            "status": row["status"],
-            "customer_name": row["customer_name"],
-            "thread_id": row["thread_id"],
-            "decision": decision,
-            "payment": payment,
         }
     )
 
@@ -137,7 +93,7 @@ def list_claims(db: Database) -> list[ClaimSummary]:
 @app.get("/api/claims/{claim_id}", operation_id="get_claim")
 def get_claim(claim_id: str, db: Database) -> Claim:
     """Get one claim in full: the story, the items claimed and the documents."""
-    return to_claim(find_claim(db, claim_id))
+    return to_claim(db, find_claim(db, claim_id))
 
 
 @app.get("/api/policies/{policy_id}", operation_id="get_policy")
@@ -187,7 +143,7 @@ def start_claim(claim_id: str, request: StartRequest, db: Database) -> Claim:
         "UPDATE claims SET status = 'in_progress', thread_id = ? WHERE claim_id = ?",
         (request.thread_id, claim_id),
     )
-    return to_claim(find_claim(db, claim_id))
+    return to_claim(db, find_claim(db, claim_id))
 
 
 @app.post("/api/claims/{claim_id}/steps", operation_id="record_step")
@@ -229,7 +185,7 @@ def record_decision(claim_id: str, request: DecisionRequest, db: Database) -> Cl
         "UPDATE claims SET status = ? WHERE claim_id = ?",
         ("waiting_for_sign_off" if held else "decided", claim_id),
     )
-    return to_claim(find_claim(db, claim_id))
+    return to_claim(db, find_claim(db, claim_id))
 
 
 @app.post("/api/claims/{claim_id}/payment", operation_id="pay_claim")
@@ -271,4 +227,4 @@ def sign_off_claim(claim_id: str, request: SignOffRequest, db: Database) -> Clai
         )
     pay(db, claim_id, claim["payout"], handler.name)
     db.execute("UPDATE claims SET status = 'decided' WHERE claim_id = ?", (claim_id,))
-    return to_claim(find_claim(db, claim_id))
+    return to_claim(db, find_claim(db, claim_id))
