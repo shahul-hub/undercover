@@ -1,7 +1,12 @@
 export type Status =
-  "waiting" | "in_progress" | "waiting_for_sign_off" | "decided";
+  | "waiting"
+  | "in_progress"
+  | "waiting_for_sign_off"
+  | "decided"
+  | "needs_handler";
 export type DecisionKind = "approve" | "decline" | "refer";
-export type StepKind = "tool_call" | "tool_result" | "message";
+export type StepKind = "tool_call" | "tool_result" | "message" | "problem";
+export type TodoState = "to_do" | "in_progress" | "done" | "left_for_handler";
 
 export interface ClaimSummary {
   claim_id: string;
@@ -41,6 +46,12 @@ export interface Payment {
   signed_off_by: string | null;
 }
 
+export interface SectionRead {
+  document: string;
+  section: number;
+  title: string;
+}
+
 export interface Claim {
   claim_id: string;
   policy_id: string;
@@ -57,8 +68,10 @@ export interface Claim {
   documents: ClaimDocument[];
   status: Status;
   thread_id: string | null;
+  attempts: number;
   decision: Decision | null;
   payment: Payment | null;
+  sections_read: SectionRead[];
 }
 
 export interface Policy {
@@ -103,6 +116,21 @@ export interface Step {
   created_at: string;
 }
 
+export interface TodoItem {
+  text: string;
+  state: TodoState;
+}
+
+export interface Run {
+  run_id: string;
+  cap: number;
+  state: "running" | "finished";
+  started_at: string;
+  finished_at: string | null;
+  todos: TodoItem[];
+  summary: string | null;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -134,7 +162,18 @@ function post<T>(path: string, body: object): Promise<T> {
 const claimPath = (claimId: string) =>
   `/api/claims/${encodeURIComponent(claimId)}`;
 
+// The latest run, or null when the agent has not been run yet.
+async function latestRun(): Promise<Run | null> {
+  try {
+    return await request<Run>("/api/runs/latest");
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
 export const api = {
+  getLatestRun: latestRun,
   listClaims: () => request<ClaimSummary[]>("/api/claims"),
   getClaim: (claimId: string) => request<Claim>(claimPath(claimId)),
   listSteps: (claimId: string) =>

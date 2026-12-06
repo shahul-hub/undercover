@@ -188,9 +188,42 @@ p {
   background: var(--coral);
 }
 
-.status-waiting {
+.status-waiting,
+.todo-to_do {
   background: var(--cerulean);
   color: #ffffff;
+}
+
+.status-needs_handler,
+.todo-left_for_handler {
+  background: var(--raspberry);
+  color: #ffffff;
+}
+
+.todo-in_progress {
+  background: var(--marigold);
+}
+
+.todo-done {
+  background: var(--sea-green);
+}
+
+.run {
+  margin-bottom: 20px;
+}
+
+.todos {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.todos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .tiles {

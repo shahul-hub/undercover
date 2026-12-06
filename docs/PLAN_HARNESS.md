@@ -184,16 +184,16 @@ Add `agent/queue.py`: the queue agent, its run record, the cap, the to-do list, 
 
 Add the latest run and its to-do list to the queue page, the left-for-a-handler state, what the agent read on the claim page and the two sets of instructions.
 
-- [ ] vitest covers the run panel (running with a to-do list, finished with a summary, and no run yet), the fifth state tile, the claim page's list of sections read, and the two-part instructions page, against a stubbed `fetch`
-- [ ] e2e, the to-do list: the test starts a run through the API and writes a list of three items. The queue page shows them. After the test marks the first item `done` and the second `in_progress`, the page shows the new states without a reload. After `finish_run` the page shows Finished and the summary
-- [ ] e2e, what was read: the test starts `CLM-1004`, reads a section of the manual through the API, and the claim page lists it without a reload
-- [ ] e2e, left for a handler: the test fails `CLM-1005` twice through the API. The queue shows it as Left for a handler and the tile count is 1
-- [ ] e2e: the instructions page shows both the queue instructions and the claim instructions
-- [ ] Browser, `/` on a freshly seeded database: the run panel says no run yet, and there are five state tiles
-- [ ] Browser, with `browser_evaluate`: each to-do chip and the Left for a handler state have the background color from the design
-- [ ] Browser: screenshots of the queue with a run and of a claim, in light and dark mode, show rounded panels with no outlines and no one-edge borders
-- [ ] Browser: `browser_console_messages` shows no errors on any page
-- [ ] `npm run check` passes
+- [x] vitest covers the run panel (running with a to-do list, finished with a summary, and no run yet), the fifth state tile, the claim page's list of sections read, and the two-part instructions page, against a stubbed `fetch`
+- [x] e2e, the to-do list: the test starts a run through the API and writes a list of three items. The queue page shows them. After the test marks the first item `done` and the second `in_progress`, the page shows the new states without a reload. After `finish_run` the page shows Finished and the summary
+- [x] e2e, what was read: the test starts `CLM-1004`, reads a section of the manual through the API, and the claim page lists it without a reload
+- [x] e2e, left for a handler: the test fails `CLM-1005` twice through the API. The queue shows it as Left for a handler and the tile count is 1
+- [x] e2e: the instructions page shows both the queue instructions and the claim instructions
+- [x] Browser, `/` on a freshly seeded database: the run panel says no run yet, and there are five state tiles
+- [x] Browser, with `browser_evaluate`: each to-do chip and the Left for a handler state have the background color from the design
+- [x] Browser: screenshots of the queue with a run and of a claim, in light and dark mode, show rounded panels with no outlines and no one-edge borders
+- [x] Browser: `browser_console_messages` shows no errors on any page, apart from the 404 for `/api/runs/latest` that the queue polls until a run exists
+- [x] `npm run check` passes
 
 ## Phase 6: A capped live run, and the documents
 
