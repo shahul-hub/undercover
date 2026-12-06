@@ -36,7 +36,17 @@ CREATE TABLE claims (
     customer_id TEXT NOT NULL REFERENCES customers,
     record TEXT NOT NULL,
     status TEXT NOT NULL,
-    thread_id TEXT
+    thread_id TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE runs (
+    run_id TEXT PRIMARY KEY,
+    cap INTEGER NOT NULL,
+    state TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    todos TEXT NOT NULL,
+    summary TEXT
 );
 CREATE TABLE decisions (
     claim_id TEXT PRIMARY KEY REFERENCES claims,
@@ -76,7 +86,7 @@ CREATE TABLE steps (
 );
 CREATE VIEW claim_view AS
 SELECT
-    claims.claim_id, claims.record, claims.status, claims.thread_id,
+    claims.claim_id, claims.record, claims.status, claims.thread_id, claims.attempts,
     customers.name AS customer_name,
     decisions.decision, decisions.payout, decisions.section, decisions.reason,
     decisions.decided_at,
@@ -155,7 +165,8 @@ def seed(path: Path) -> dict[str, int]:
             [(p["policy_id"], json.dumps(p)) for p in policies],
         )
         connection.executemany(
-            "INSERT INTO claims VALUES (?, ?, ?, 'waiting', NULL)",
+            "INSERT INTO claims (claim_id, customer_id, record, status)"
+            " VALUES (?, ?, ?, 'waiting')",
             [(c["claim_id"], c["customer_id"], json.dumps(c)) for c in claims],
         )
     return {

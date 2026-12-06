@@ -62,6 +62,7 @@ def to_claim(db: sqlite3.Connection, row: sqlite3.Row) -> Claim:
             "status": row["status"],
             "customer_name": row["customer_name"],
             "thread_id": row["thread_id"],
+            "attempts": row["attempts"],
             "decision": decision,
             "payment": payment,
             "sections_read": sections_read(db, row["claim_id"]),

@@ -134,17 +134,17 @@ Store the policy wording and the claims manual by section. Add `list_sections` a
 
 Add the runs table, `start_run`, `update_todos`, `finish_run`, `get_latest_run`, `fail_claim`, the `needs_handler` state and the `attempts` count.
 
-- [ ] `start_run` with a cap of 5 returns a run in state `running`, and `get_latest_run` returns it with an empty to-do list
-- [ ] `update_todos` with three items replaces the list, and a second call with two items leaves exactly those two. An item state of `maybe` returns 422. An unknown run returns 404
-- [ ] `finish_run` stores the summary and ends the run, and a second call returns 409
-- [ ] `get_latest_run` returns 404 before any run, and the newest run after two
-- [ ] `fail_claim` on an in-progress claim returns it as `waiting` with `attempts` 1, and `start_claim` then works on it
-- [ ] A second `fail_claim` after it is started again returns `needs_handler` with `attempts` 2, and `start_claim` on it returns 409
-- [ ] `fail_claim` on a waiting claim, a decided claim and a claim waiting for sign-off returns 409 each, and `record_decision` and `pay_claim` on a requeued claim behave as before: a claim is never decided or paid twice
-- [ ] `record_step` accepts the kind `problem`
-- [ ] pytest covers every rule above, with its 404, 409 and 422
-- [ ] The OpenAPI test passes with the new operations
-- [ ] `npm run check` passes
+- [x] `start_run` with a cap of 5 returns a run in state `running`, and `get_latest_run` returns it with an empty to-do list
+- [x] `update_todos` with three items replaces the list, and a second call with two items leaves exactly those two. An item state of `maybe` returns 422. An unknown run returns 404
+- [x] `finish_run` stores the summary and ends the run, and a second call returns 409
+- [x] `get_latest_run` returns 404 before any run, and the newest run after two
+- [x] `fail_claim` on an in-progress claim returns it as `waiting` with `attempts` 1, and `start_claim` then works on it
+- [x] A second `fail_claim` after it is started again returns `needs_handler` with `attempts` 2, and `start_claim` on it returns 409
+- [x] `fail_claim` on a waiting claim, a decided claim and a claim waiting for sign-off returns 409 each, and `record_decision` and `pay_claim` on a requeued claim behave as before: a claim is never decided or paid twice
+- [x] `record_step` accepts the kind `problem`
+- [x] pytest covers every rule above, with its 404, 409 and 422
+- [x] The OpenAPI test passes with the new operations
+- [x] `npm run check` passes
 
 ## Phase 3: The claim agent looks things up
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
-from backend import documents
+from backend import documents, runs
 from backend.database import database_path, seed
 from backend.models import (
     Claim,
@@ -40,6 +40,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="UnderCover", lifespan=lifespan)
 app.include_router(documents.router)
+app.include_router(runs.router)
 
 
 def dollars(amount: float) -> str:

@@ -4,9 +4,13 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-Status = Literal["waiting", "in_progress", "waiting_for_sign_off", "decided"]
+Status = Literal[
+    "waiting", "in_progress", "waiting_for_sign_off", "decided", "needs_handler"
+]
 DecisionKind = Literal["approve", "decline", "refer"]
-StepKind = Literal["tool_call", "tool_result", "message"]
+StepKind = Literal["tool_call", "tool_result", "message", "problem"]
+TodoState = Literal["to_do", "in_progress", "done", "left_for_handler"]
+RunState = Literal["running", "finished"]
 
 
 class Item(BaseModel):
@@ -73,6 +77,7 @@ class Claim(BaseModel):
     documents: list[Document]
     status: Status
     thread_id: str | None
+    attempts: int
     decision: Decision | None
     payment: Payment | None
     sections_read: list[SectionRef]
@@ -170,3 +175,34 @@ class ReadRequest(BaseModel):
         min_length=1, description="policy_wording or claims_manual, as listed"
     )
     section: int = Field(ge=1, description="The section number, as listed")
+
+
+class TodoItem(BaseModel):
+    text: str = Field(min_length=1)
+    state: TodoState
+
+
+class Run(BaseModel):
+    run_id: str
+    cap: int
+    state: RunState
+    started_at: str
+    finished_at: str | None
+    todos: list[TodoItem]
+    summary: str | None
+
+
+class StartRunRequest(BaseModel):
+    cap: int = Field(ge=0, description="The most claims to work, or 0 for no cap")
+
+
+class TodosRequest(BaseModel):
+    items: list[TodoItem] = Field(description="The whole to-do list, in order")
+
+
+class FinishRequest(BaseModel):
+    summary: str = Field(min_length=1, description="A short summary for the handlers")
+
+
+class FailRequest(BaseModel):
+    reason: str = Field(min_length=1, description="What went wrong on the claim")
