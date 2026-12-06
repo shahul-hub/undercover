@@ -199,17 +199,17 @@ Add the latest run and its to-do list to the queue page, the left-for-a-handler 
 
 Write both sets of instructions in final form, update `SPEC.md`, `TECH_STACK.md` and `STATUS.md`, and run the harness live on the default model, capped at five claims.
 
-- [ ] `docs/SPEC.md`: the manual is no longer under "Not for now", the rules say decisions follow the policy wording and the claims manual, and it describes one run working the queue with a cap, the to-do list and the automatic recovery
-- [ ] `docs/TECH_STACK.md`: the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and it describes the queue agent, the claim subagent and the lookup tools
-- [ ] `docs/STATUS.md`: describes the product as it now is, with the commands `uv run -m agent`, `uv run -m agent --limit 5` and `uv run -m agent CLM-1001`
-- [ ] The instructions were written from the policy wording and the manual only: `grep -rn evals backend agent dashboard/src docs/STATUS.md` finds nothing, and `data/evals/` was never opened
-- [ ] Live: after `uv run -m backend.seed` and with `npm run dev` running, `uv run -m agent --limit 5` works exactly five claims and prints a summary
-- [ ] Live: `curl -s localhost:8000/api/claims` shows five claims decided or waiting for sign-off, and the other twenty `waiting`
-- [ ] Live: `curl -s localhost:8000/api/runs/latest` shows a finished run, a to-do list with every item done or left for a handler, and the summary
-- [ ] Live: every decision has a section and a reason of two or three sentences, and each claim lists the sections it read
-- [ ] Live: every approval over $1,000 is `waiting_for_sign_off` with no payment, and every other approval is paid exactly its payout
-- [ ] Live, in the browser, during the run: snapshots of `/` show the to-do list filling in and being ticked off, and a claim page shows its steps and the sections read
-- [ ] `npm run check` passes, and the results are reported
+- [x] `docs/SPEC.md`: the manual is no longer under "Not for now", the rules say decisions follow the policy wording and the claims manual, and it describes one run working the queue with a cap, the to-do list and the automatic recovery
+- [x] `docs/TECH_STACK.md`: the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and it describes the queue agent, the claim subagent and the lookup tools
+- [x] `docs/STATUS.md`: describes the product as it now is, with the commands `uv run -m agent`, `uv run -m agent --limit 5` and `uv run -m agent CLM-1001`
+- [x] The instructions were written from the policy wording and the manual only: `grep -rn evals backend agent dashboard/src docs/STATUS.md` finds nothing, and `data/evals/` was never opened
+- [x] Live: after `uv run -m backend.seed` and with `npm run dev` running, `uv run -m agent --limit 5` works exactly five claims and prints a summary
+- [x] Live: `curl -s localhost:8000/api/claims` shows five claims decided or waiting for sign-off, and the other twenty `waiting`
+- [x] Live: `curl -s localhost:8000/api/runs/latest` shows a finished run, a to-do list with every item done or left for a handler, and the summary
+- [x] Live: every decision has a section and a reason of two or three sentences, and each claim lists the sections it read
+- [x] Live: every approval over $1,000 is `waiting_for_sign_off` with no payment, and every other approval is paid exactly its payout
+- [x] Live, in the browser, during the run: snapshots of `/` show the to-do list filling in and being ticked off, and a claim page shows its steps and the sections read
+- [x] `npm run check` passes, and the results are reported
 
 ## Decisions for you
 

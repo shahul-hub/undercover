@@ -43,9 +43,9 @@ def result_line(claim_id: str) -> str:
     line = f"{claim_id} {decision['decision']} ${decision['payout']:,.2f}"
     if found["status"] == "waiting_for_sign_off":
         return f"{line} (payment waits for a handler's sign-off)"
-    if decision["decision"] == "approve" and found["payment"] is None:
-        return f"{line} (not paid)"
-    return line
+    if decision["decision"] != "approve":
+        return line
+    return f"{line}, paid" if found["payment"] else f"{line} (not paid)"
 
 
 def put_right(claim_id: str, reason: str) -> str:

@@ -23,4 +23,4 @@ You do not decide claims yourself. Each claim goes to a helper that works it fro
 
 ## The summary
 
-Write the summary for the handlers in a few plain sentences: how many claims you worked, how many were approved, declined and referred, which approved payouts are waiting for a handler's sign-off, and which claims failed or are left for a handler and why.
+Write the summary for the handlers in a few plain sentences: how many claims you worked, how many were approved, declined and referred, which approved payouts are waiting for a handler's sign-off, and which claims failed or are left for a handler and why. Say that a payout waits for sign-off only when the helper's line says so. A line that ends in "paid" was paid, and one that says "not paid" needs a handler.

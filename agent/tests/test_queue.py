@@ -86,7 +86,7 @@ def test_the_whole_queue_is_worked(capsys, client, database):
     queue.work_queue(0, stub)
 
     assert capsys.readouterr().out.splitlines() == [
-        "CLM-1001 approve $420.00",
+        "CLM-1001 approve $420.00, paid",
         "CLM-1002 approve $1,350.00 (payment waits for a handler's sign-off)",
         "CLM-1003 refer $0.00",
         "Worked 3 claims.",
@@ -260,7 +260,7 @@ def test_the_queue_agent_sees_one_line_for_each_claim(client, database):
     queue.work_queue(0, stub)
 
     seen = "\n".join(str(m.content) for m in stub.prompts[-1])
-    assert "CLM-1001 approve $420.00" in seen
+    assert "CLM-1001 approve $420.00, paid" in seen
     assert "get_policy" not in seen
     assert "record_decision" not in seen.replace("tool_calls", "")
     steps = client.get("/api/claims/CLM-1001/steps").json()
