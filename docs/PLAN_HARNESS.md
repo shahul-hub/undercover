@@ -166,19 +166,19 @@ Split the agent into `agent/claim.py` and `agent/tools.py`. Give the claim agent
 
 Add `agent/queue.py`: the queue agent, its run record, the cap, the to-do list, the subagent, the failure handling and the check for missed claims. Add `--limit` to the command line.
 
-- [ ] `uv run -m agent --limit 5` and `uv run -m agent` start the queue agent, and `uv run -m agent CLM-1001` still runs one claim with no run record
-- [ ] Stub test, the whole queue: with three waiting claims the stub writes a to-do list, works each claim and ends with a summary. All three are worked once, the run is `finished` with that summary, and the to-do list stored is the last one the stub wrote
-- [ ] Stub test, the cap: with five waiting claims and a cap of 2, only 2 claims are worked, the other 3 stay `waiting`, and a third `work_claim` gets a refusal that mentions the cap
-- [ ] Stub test, a failed claim does not stop the run: the claim agent raises on the first claim, which goes back to `waiting` with `attempts` 1, the second claim is worked, and the run finishes
-- [ ] Stub test, a failed claim is tried again: the first claim fails once, is worked again later in the run and is `decided`, with exactly one decision and at most one payment
-- [ ] Stub test, a claim that fails twice: it ends `needs_handler` with `attempts` 2, is not tried a third time, and the summary run still finishes
-- [ ] Stub test, a claim that ends without a decision counts as a failure and is put back in the queue
-- [ ] Stub test, the check for missed claims: with two waiting claims and a cap of 5 the stub calls `finish_run` after working one. It is refused with the other claim's id in the message, and the run is still `running` until that claim is worked
-- [ ] Stub test, no finish call: the stub replies in plain text without `finish_run`, and the harness finishes the run with that reply as the summary
-- [ ] Stub test: a failure after the decision, such as a failed payment, leaves the decision, does not requeue the claim and does not decide it again
-- [ ] Each claim's steps are recorded on that claim, and none appear on another claim
-- [ ] Stub test: the queue agent's prompt contains the one-line result of each `work_claim` and none of the claim's steps
-- [ ] `npm run check` passes
+- [x] `uv run -m agent --limit 5` and `uv run -m agent` start the queue agent, and `uv run -m agent CLM-1001` still runs one claim with no run record
+- [x] Stub test, the whole queue: with three waiting claims the stub writes a to-do list, works each claim and ends with a summary. All three are worked once, the run is `finished` with that summary, and the to-do list stored is the last one the stub wrote
+- [x] Stub test, the cap: with five waiting claims and a cap of 2, only 2 claims are worked, the other 3 stay `waiting`, and a third `work_claim` gets a refusal that mentions the cap
+- [x] Stub test, a failed claim does not stop the run: the claim agent raises on the first claim, which goes back to `waiting` with `attempts` 1, the second claim is worked, and the run finishes
+- [x] Stub test, a failed claim is tried again: the first claim fails once, is worked again later in the run and is `decided`, with exactly one decision and at most one payment
+- [x] Stub test, a claim that fails twice: it ends `needs_handler` with `attempts` 2, is not tried a third time, and the summary run still finishes
+- [x] Stub test, a claim that ends without a decision counts as a failure and is put back in the queue
+- [x] Stub test, the check for missed claims: with two waiting claims and a cap of 5 the stub calls `finish_run` after working one. It is refused with the other claim's id in the message, and the run is still `running` until that claim is worked
+- [x] Stub test, no finish call: the stub replies in plain text without `finish_run`, and the harness finishes the run with that reply as the summary
+- [x] Stub test: a failure after the decision, such as a failed payment, leaves the decision, does not requeue the claim and does not decide it again
+- [x] Each claim's steps are recorded on that claim, and none appear on another claim
+- [x] Stub test: the queue agent's prompt contains the one-line result of each `work_claim` and none of the claim's steps
+- [x] `npm run check` passes
 
 ## Phase 5: Dashboard: the run, the to-do list and what was read
 

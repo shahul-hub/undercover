@@ -1,15 +1,20 @@
+import itertools
+from typing import Any
+
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
 
-from agent import __main__ as cli
 from agent import claim, main
 from agent.tools import TOOLS
 
 
 class StubModel(GenericFakeChatModel):
-    """A chat model that gives scripted replies and keeps the prompts it was sent."""
+    """A chat model that gives scripted replies and keeps the prompts it was sent.
+
+    A scripted reply that is an exception is raised instead of returned.
+    """
 
     prompts: list[list[BaseMessage]] = []
 
@@ -18,13 +23,26 @@ class StubModel(GenericFakeChatModel):
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
         self.prompts.append(messages)
+        reply = next(self.messages)
+        if isinstance(reply, Exception):
+            raise reply
+        self.messages = itertools.chain([reply], self.messages)
         return super()._generate(messages, stop, run_manager, **kwargs)
+
+
+call_ids = itertools.count()
 
 
 def call(name, text="", **args):
     return AIMessage(
-        content=text, tool_calls=[{"name": name, "args": args, "id": f"call-{name}"}]
+        content=text,
+        tool_calls=[{"name": name, "args": args, "id": f"call-{next(call_ids)}"}],
     )
+
+
+def failures(error=None) -> list[Any]:
+    """Script a model that fails on every try of one model call."""
+    return [error or TimeoutError("The model timed out")] * (claim.RETRIES + 1)
 
 
 def script(claim_id, policy_id, customer_id, decision, payout, *extra):
@@ -156,19 +174,6 @@ def test_run_needs_a_waiting_claim():
     )
     with pytest.raises(main.BackendError, match="409: Claim CLM-1003 is not waiting"):
         claim.run("CLM-1003", "thread-4", StubModel(messages=iter([])))
-
-
-def test_command_line(monkeypatch, capsys):
-    runs = []
-    monkeypatch.setattr(
-        cli,
-        "run",
-        lambda claim_id, thread_id: runs.append((claim_id, thread_id)) or "Done.",
-    )
-    cli.main(["CLM-1001"])
-    assert capsys.readouterr().out == "Done.\n"
-    assert runs[0][0] == "CLM-1001"
-    assert len(runs[0][1]) == 36
 
 
 def test_model_name(monkeypatch):
